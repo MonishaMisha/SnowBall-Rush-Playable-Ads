@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="ad.size" content="width=320,height=480">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <!-- PA_MRAID -->
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #8cc7fa;
+                 touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+    #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #8cc7fa; outline: none; }
+    #loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+              font: bold 22px/1.2 system-ui, sans-serif; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.2); transition: opacity .3s; }
+    #loader .ball { width: 84px; height: 84px; border-radius: 50%; background: #fff; box-shadow: inset -10px -10px 0 #cfe3ff;
+                    animation: roll 1s linear infinite; margin-bottom: 22px; }
+    #loader .bar { width: 200px; height: 12px; border-radius: 6px; background: rgba(0,0,0,.2); overflow: hidden; margin-top: 14px; }
+    #loader .fill { width: 0; height: 100%; background: #ffcc33; transition: width .15s; }
+    @keyframes roll { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="loader"><div class="ball"></div>SNOWBALL RUSH<div class="bar"><div class="fill" id="fill"></div></div></div>
+
+  <script>
+  // Called from C# via AdBridge.jslib. One object so the network-specific mess lives in one place.
+  // Order matters in openStore: Meta and Google inject their own globals *and* sometimes a stub mraid.
+  (function () {
+    var RECEIVER = "PlayableGame"; // AdHostReceiver.ReceiverName (SetPaused / SetMuted / SetAutoplay)
+    var ua = navigator.userAgent || "";
+    var isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && "ontouchend" in document);
+
+    function sendToUnity(method, value) {
+      if (window.unityInstance) window.unityInstance.SendMessage(RECEIVER, method, value);
+    }
+
+    window.PlayableAd = {
+      openStore: function (androidUrl, iosUrl) {
+        var url = isIOS ? iosUrl : androidUrl;
+        try {
+          if (window.FbPlayableAd && window.FbPlayableAd.onCTAClick) return window.FbPlayableAd.onCTAClick();
+          if (window.ExitApi && window.ExitApi.exit) return window.ExitApi.exit();
+          if (window.dapi && window.dapi.openStoreUrl) return window.dapi.openStoreUrl();
+          if (window.mraid && window.mraid.open) return window.mraid.open(url);
+        } catch (e) { console.warn("[PlayableAd] network CTA failed, using fallback", e); }
+        window.open(url, "_blank");
+      },
+      ready: function () {
+        var l = document.getElementById("loader");
+        if (l) { l.style.opacity = 0; setTimeout(function () { l.remove(); }, 300); }
+      },
+      gameEnd: function (won) {
+        // Liftoff/Vungle listen for this.
+        try { if (window.parent && window.parent !== window) window.parent.postMessage("complete", "*"); } catch (e) {}
+      },
+      track: function (name) {
+        // TODO: most networks forbid outbound requests; wire per-network if a partner supports custom events.
+        console.log("[track]", name);
+      }
+    };
+
+    function onViewable(visible) { sendToUnity("SetPaused", visible ? "0" : "1"); }
+    document.addEventListener("visibilitychange", function () { onViewable(!document.hidden); });
+
+    // MRAID: don't boot until the container is ready AND the ad is on screen, or the
+    // tutorial plays to nobody (and AppLovin's QA flags it).
+    window.__waitForAdReady = function (start) {
+      var m = window.mraid;
+      if (!m) return start();
+      var started = false;
+      function go() {
+        if (started) return;
+        if (m.isViewable && !m.isViewable()) return;
+        started = true;
+        start();
+      }
+      function onReady() {
+        if (m.addEventListener) m.addEventListener("viewableChange", function (v) { onViewable(v); go(); });
+        go();
+      }
+      if (m.getState && m.getState() === "loading") m.addEventListener("ready", onReady);
+      else onReady();
+    };
+  })();
+  </script>
+
+  <!-- PA_ASSETS -->
+  <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+  <script>
+    // Tools/pack_playable.py fills __PA_ASSETS with blob: URLs for the single-file build.
+    function paUrl(p) { return (window.__PA_ASSETS && window.__PA_ASSETS[p]) || p; }
+
+    var config = {
+      dataUrl: paUrl("Build/{{{ DATA_FILENAME }}}"),
+      frameworkUrl: paUrl("Build/{{{ FRAMEWORK_FILENAME }}}"),
+      codeUrl: paUrl("Build/{{{ CODE_FILENAME }}}"),
+#if MEMORY_FILENAME
+      memoryUrl: paUrl("Build/{{{ MEMORY_FILENAME }}}"),
+#endif
+#if SYMBOLS_FILENAME
+      symbolsUrl: paUrl("Build/{{{ SYMBOLS_FILENAME }}}"),
+#endif
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      matchWebGLToCanvasSize: true
+    };
+
+    window.__waitForAdReady(function () {
+      var canvas = document.getElementById("unity-canvas");
+      createUnityInstance(canvas, config, function (progress) {
+        document.getElementById("fill").style.width = Math.round(progress * 100) + "%";
+      }).then(function (instance) {
+        window.unityInstance = instance;
+        if (/[?&]autoplay=1/.test(location.search)) instance.SendMessage("PlayableGame", "SetAutoplay", "1");
+      }).catch(function (err) {
+        console.error(err);
+      });
+    });
+  </script>
+</body>
+</html>

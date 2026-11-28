@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a90aed0c285aaa441a9e5ce9a2cc76e8, type: 3}
+  m_Name: TrackPrefabs
+  m_EditorClassIdentifier: SnowballRush::SnowballRush.Gameplay.TrackPrefabs
+  _objects:
+  - {fileID: 5050693100450631612, guid: bed1f8e8042a87b438d09dbd67b0ce35, type: 3}
+  - {fileID: 5073867458686487787, guid: 848f2bd65b4ea2a41a63c23b44b7b0a5, type: 3}
+  - {fileID: 2749756760325320042, guid: 9c8ef86ebb61d9346bf73cddc58baf52, type: 3}
+  _finishArch: {fileID: 5714416455555842347, guid: 107429b8b2d7b2d4ab3dd6d035dd128c, type: 3}
+  _smashWall: {fileID: 8309300943876953474, guid: 8a6c3e5402ddb7541b7fdf6bf02388b4, type: 3}
+  _ground: {fileID: 5596909449580066732, guid: 36d727ae9ce24e44b8aa5e696a0a49dc, type: 3}
+  _road: {fileID: 6137800152297636815, guid: 7d2869fb72ba6084785b8143e33e1966, type: 3}
+  _railSegments:
+  - {fileID: 9091790547864776061, guid: 976d7bfe0ea369d429f9845c446932b7, type: 3}
+  - {fileID: 8137000831575891637, guid: 1c1974d6a2323a345a4c723458877337, type: 3}
+  _tree: {fileID: 8257502792972629982, guid: 841392c0bb0c3204e87a0891c7539635, type: 3}
