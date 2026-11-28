@@ -11,17 +11,6 @@ an end card with the store button. Add `?autoplay=1` to the URL to watch it play
 Open `Assets/_Project/Scenes/Main.unity` and press Play with the Game view at 1080×1920.
 Tuning is in `Assets/_Project/Settings/GameSettings.asset`.
 
-## Build
-
-Build for WebGL, then pack it into a single HTML file for ad networks:
-
-```bash
-python Tools/pack_playable.py Builds/WebGL           # -> Builds/playable.html
-python Tools/pack_playable.py Builds/WebGL --mraid   # MRAID networks
-```
-
-Keep the project at a short path on Windows; deep paths break the WebGL linker.
-
 ## Tests
 
 `Window > General > Test Runner > EditMode > Run All`. Covers level generation, snowball
