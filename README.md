@@ -27,8 +27,3 @@ size, scoring, run rules, ad tracking and the store button.
 To keep the download small: no physics, no particle system, no audio files (sounds are
 generated in code), a custom toon shader and the built-in render pipeline.
 
-## Known issues
-
-- The build is ~13.5 MB, over the usual 5 MB network limit. Most of that is the Unity runtime.
-- The end-card app icon is a placeholder.
-- Tracking events are only logged on the web side.
